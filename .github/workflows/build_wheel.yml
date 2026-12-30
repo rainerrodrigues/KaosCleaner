@@ -17,6 +17,10 @@ concurrency:
   group: release # never let two releases race for the same version
   cancel-in-progress: false
 
+# Read-only GITHUB_TOKEN unless a job asks for more.
+permissions:
+  contents: read
+
 jobs:
   release:
     name: Semantic release
@@ -49,6 +53,9 @@ jobs:
   # wheel carries its own Julia runtime (one fat wheel would be well over 1 GB).
   wheel:
     name: Wheel (${{ matrix.os }})
+    permissions:
+      contents: read
+      actions: write # lets julia-actions/cache delete superseded caches
     needs: release
     if: >-
       !cancelled() && needs.release.result != 'failure' &&

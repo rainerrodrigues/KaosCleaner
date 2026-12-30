@@ -15,6 +15,10 @@ on:
     - cron: '17 4 * * 1'
   workflow_dispatch:
 
+# Read-only GITHUB_TOKEN unless a job asks for more.
+permissions:
+  contents: read
+
 jobs:
   lint:
     runs-on: ubuntu-latest
@@ -39,6 +43,9 @@ jobs:
 
   test:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      actions: write # lets julia-actions/cache delete superseded caches
     env:
       # Compile for any x86-64 CPU, as the release builds do. With the default
       # (native), a base image cached by a runner with another CPU model fails
